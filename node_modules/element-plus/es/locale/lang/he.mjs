@@ -1,0 +1,187 @@
+//#region ../../packages/locale/lang/he.ts
+var he_default = {
+	name: "he",
+	el: {
+		breadcrumb: { label: "נתיב ניווט" },
+		colorpicker: {
+			confirm: "אישור",
+			clear: "ניקוי",
+			defaultLabel: "בוחר צבעים",
+			description: "הצבע הנוכחי הוא {color}. יש ללחוץ על Enter לבחירת צבע חדש.",
+			alphaLabel: "בחירת ערך אלפא",
+			alphaDescription: "אלפא {alpha}, הצבע הנוכחי הוא {color}",
+			hueLabel: "בחירת ערך גוון",
+			hueDescription: "גוון {hue}, הצבע הנוכחי הוא {color}",
+			svLabel: "בחירת ערך רוויה ובהירות",
+			svDescription: "רוויה {saturation}, בהירות {brightness}, הצבע הנוכחי הוא {color}",
+			predefineDescription: "בחירת {value} כצבע"
+		},
+		datepicker: {
+			now: "כעת",
+			today: "היום",
+			cancel: "ביטול",
+			clear: "ניקוי",
+			confirm: "אישור",
+			dateTablePrompt: "ניתן להשתמש במקשי החצים וב-Enter כדי לבחור את היום בחודש",
+			monthTablePrompt: "ניתן להשתמש במקשי החצים וב-Enter כדי לבחור את החודש",
+			quarterTablePrompt: "ניתן להשתמש במקשי החצים וב-Enter כדי לבחור את הרבעון",
+			yearTablePrompt: "ניתן להשתמש במקשי החצים וב-Enter כדי לבחור את השנה",
+			selectedDate: "התאריך שנבחר",
+			selectDate: "בחירת תאריך",
+			selectTime: "בחירת שעה",
+			startDate: "תאריך התחלה",
+			startTime: "שעת התחלה",
+			endDate: "תאריך סיום",
+			endTime: "שעת סיום",
+			prevYear: "השנה הקודמת",
+			nextYear: "השנה הבאה",
+			prevMonth: "החודש הקודם",
+			nextMonth: "החודש הבא",
+			year: "שנה",
+			month1: "ינואר",
+			month2: "פברואר",
+			month3: "מרץ",
+			month4: "אפריל",
+			month5: "מאי",
+			month6: "יוני",
+			month7: "יולי",
+			month8: "אוגוסט",
+			month9: "ספטמבר",
+			month10: "אוקטובר",
+			month11: "נובמבר",
+			month12: "דצמבר",
+			weeks: {
+				sun: "א׳",
+				mon: "ב׳",
+				tue: "ג׳",
+				wed: "ד׳",
+				thu: "ה׳",
+				fri: "ו׳",
+				sat: "ש׳"
+			},
+			weeksFull: {
+				sun: "יום ראשון",
+				mon: "יום שני",
+				tue: "יום שלישי",
+				wed: "יום רביעי",
+				thu: "יום חמישי",
+				fri: "יום שישי",
+				sat: "יום שבת"
+			},
+			months: {
+				jan: "ינואר",
+				feb: "פברואר",
+				mar: "מרץ",
+				apr: "אפריל",
+				may: "מאי",
+				jun: "יוני",
+				jul: "יולי",
+				aug: "אוגוסט",
+				sep: "ספטמבר",
+				oct: "אוקטובר",
+				nov: "נובמבר",
+				dec: "דצמבר"
+			}
+		},
+		input: { characters: "{count} / {max} תווים" },
+		inputNumber: {
+			decrease: "הקטנת הערך",
+			increase: "הגדלת הערך"
+		},
+		select: {
+			loading: "טוען",
+			noMatch: "לא נמצאו נתונים תואמים",
+			noData: "אין נתונים",
+			placeholder: "בחירה"
+		},
+		mention: { loading: "טוען" },
+		dropdown: { toggleDropdown: "פתיחה או סגירה של התפריט" },
+		cascader: {
+			noMatch: "לא נמצאו נתונים תואמים",
+			loading: "טוען",
+			placeholder: "בחירה",
+			noData: "אין נתונים"
+		},
+		pagination: {
+			goto: "מעבר ל",
+			pagesize: "/עמוד",
+			total: "סה״כ {total}",
+			pageClassifier: "",
+			page: "עמוד",
+			prev: "מעבר לעמוד הקודם",
+			next: "מעבר לעמוד הבא",
+			currentPage: "עמוד {pager}",
+			prevPages: "{pager} העמודים הקודמים",
+			nextPages: "{pager} העמודים הבאים",
+			deprecationWarning: "זוהו שימושים שהוצאו משימוש. לפרטים נוספים יש לעיין בתיעוד של el-pagination"
+		},
+		dialog: { close: "סגירת החלון" },
+		drawer: { close: "סגירת החלון" },
+		messagebox: {
+			title: "הודעה",
+			confirm: "אישור",
+			cancel: "ביטול",
+			error: "קלט לא תקין",
+			close: "סגירת החלון"
+		},
+		upload: {
+			deleteTip: "יש ללחוץ על Delete להסרה",
+			delete: "מחיקה",
+			preview: "תצוגה מקדימה",
+			continue: "המשך"
+		},
+		slider: {
+			defaultLabel: "מחוון בין {min} ל-{max}",
+			defaultRangeStartLabel: "בחירת ערך התחלה",
+			defaultRangeEndLabel: "בחירת ערך סיום"
+		},
+		table: {
+			emptyText: "אין נתונים",
+			confirmFilter: "אישור",
+			resetFilter: "איפוס",
+			clearFilter: "הכול",
+			sumText: "סה״כ",
+			selectAllLabel: "בחירת כל השורות",
+			selectRowLabel: "בחירת שורה זו",
+			expandRowLabel: "הרחבת שורה זו",
+			collapseRowLabel: "כיווץ שורה זו",
+			sortLabel: "מיון לפי {column}",
+			filterLabel: "סינון לפי {column}"
+		},
+		tag: { close: "סגירת התגית" },
+		tour: {
+			next: "הבא",
+			previous: "הקודם",
+			finish: "סיום",
+			close: "סגירת החלון"
+		},
+		tree: { emptyText: "אין נתונים" },
+		transfer: {
+			noMatch: "לא נמצאו נתונים תואמים",
+			noData: "אין נתונים",
+			titles: ["רשימה 1", "רשימה 2"],
+			filterPlaceholder: "הזנת מילת חיפוש",
+			noCheckedFormat: "{total} פריטים",
+			hasCheckedFormat: "נבחרו {checked} מתוך {total}"
+		},
+		image: { error: "שגיאה" },
+		pageHeader: { title: "חזרה" },
+		popconfirm: {
+			confirmButtonText: "כן",
+			cancelButtonText: "לא"
+		},
+		carousel: {
+			leftArrow: "חץ שמאלי בקרוסלה",
+			rightArrow: "חץ ימני בקרוסלה",
+			indicator: "מעבר בקרוסלה לפריט {index}"
+		},
+		inputOTP: {
+			groupLabel: "הזנת קוד חד-פעמי",
+			defaultLabel: "יש להזין את תו הקוד מספר {index}"
+		}
+	}
+};
+//#endregion
+export { he_default as default };
+
+//# sourceMappingURL=he.mjs.map
