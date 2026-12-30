@@ -15,9 +15,43 @@ export const is = (val: unknown, type: string) => {
   return toString.call(val) === `[object ${type}]`;
 };
 
+/**
+ * @description 各字段上限。croner 对 5 段(分 时 日 月 周) 与 6-7 段(秒 分 时 日 月 周 [年]) 的位置解释不同
+ */
+const FIELD_MAX_5 = [59, 23, 31, 12, 7];
+const FIELD_MAX_6_7 = [59, 59, 23, 31, 12, 7, 9999];
+
+/**
+ * @description 将 Quartz 风格的 `N/step` 步长语法改写为 croner 接受的 `N-max/step`
+ * croner 默认只接受 "星号/step" 与 "min-max/step"，而面板"从 X 开始, 每 Y 执行一次"生成的是 `X/Y`
+ * 仅在交给解析器校验/计算前使用，不改变对外输出的表达式
+ * @param {string} str - 原始 cron 表达式
+ * @returns {string} 可被 croner 解析的表达式
+ * @example
+ * normalizeCronForParser('* 0/2 * * * ?') // '* 0-59/2 * * * ?'
+ */
+export const normalizeCronForParser = (str: string): string => {
+  const parts = str.trim().split(/\s+/);
+  if (parts.length < 5 || parts.length > 7) {
+    return str.trim();
+  }
+  const maxes = parts.length === 5 ? FIELD_MAX_5 : FIELD_MAX_6_7;
+  return parts
+    .map((part, i) =>
+      part
+        .split(",")
+        .map((item) => {
+          const match = /^(\d+)\/(\d+)$/.exec(item);
+          return match ? `${match[1]}-${maxes[i]}/${match[2]}` : item;
+        })
+        .join(","),
+    )
+    .join(" ");
+};
+
 export const isCron = (str: string): boolean => {
   try {
-    new Cron(str.trim());
+    new Cron(normalizeCronForParser(str));
     return true;
   } catch {
     return false;

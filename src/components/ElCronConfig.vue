@@ -535,7 +535,7 @@ import { reactive, computed, watch, onMounted, onUnmounted, ref, shallowRef, nex
 import { Cron } from "croner";
 import type { ElCronConfigProps } from "../types/ElCronConfig";
 import { copyClipboard } from "../utils/copyClipboard";
-import { isCron } from "../utils/is";
+import { isCron, normalizeCronForParser } from "../utils/is";
 import { zhCn } from "../lang/zh-cn";
 
 const props = withDefaults(defineProps<ElCronConfigProps>(), {
@@ -783,12 +783,17 @@ onMounted(() => {
     _resizeObserver.observe(el);
   }
 });
-onUnmounted(() => _resizeObserver?.disconnect());
+onUnmounted(() => {
+  _resizeObserver?.disconnect();
+  if (_debounceTimer) clearTimeout(_debounceTimer);
+});
 watch(
   [() => cronExpression.value, () => props.numberCount],
   ([expr]) => {
     if (_debounceTimer) clearTimeout(_debounceTimer);
-    if (!isCron(props.modelValue) || !expr) {
+    // 以当前表达式为准：props.modelValue 要等父组件回传才更新，比 cronExpression 晚一个 tick，
+    // 用它判断会在"非法 → 合法"切换时拿到上一个非法值，从而跳过计算且不再触发
+    if (!isCron(expr) || !expr) {
       nextRunTimes.value = [];
       scrollTop.value = 0;
       if (scrollContainer.value) scrollContainer.value.scrollTop = 0;
@@ -796,7 +801,7 @@ watch(
     }
     _debounceTimer = setTimeout(() => {
       try {
-        const job = new Cron(expr.toString().trim(), {
+        const job = new Cron(normalizeCronForParser(expr.toString().trim()), {
           domAndDow: true,
         });
         nextRunTimes.value = job
@@ -830,27 +835,39 @@ const weekMapToChinese = {
   SUN: sum,
 };
 
+/**
+ * @description 解析步长语法的起始值：`N/step`、`N-max/step`、"星号/step"（通配符取该字段最小值 min）
+ */
+const parseStepFrom = (field: string, min: number): number => {
+  const start = field.split("/")[0];
+  if (start === "*" || start === "") return min;
+  const value = parseInt(start, 10);
+  return isNaN(value) ? min : value;
+};
+
 // 解析传入的Cron表达式
 const parseCron = (expression: string) => {
   const parts = expression.trim().split(/\s+/).filter(Boolean);
   if (parts.length < 5) return;
 
+  // 5 段表达式(分 时 日 月 周)没有秒位，前面补 "0"，避免各字段整体错位
+  const withSeconds = parts.length === 5 ? ["0", ...parts] : parts;
+
   // 确保有7个部分（秒到年）
-  const normalized = [...parts, ...Array(7 - parts.length).fill("")];
+  const normalized = [...withSeconds, ...Array(7 - withSeconds.length).fill("")];
 
   // 解析秒
   if (normalized[0] === "*") {
     config.seconds.type = "every";
+  } else if (normalized[0].includes("/")) {
+    config.seconds.type = "start";
+    config.seconds.start.from = parseStepFrom(normalized[0], 0);
+    config.seconds.start.interval = parseInt(normalized[0].split("/")[1]);
   } else if (normalized[0].includes("-")) {
     config.seconds.type = "period";
     const [start, end] = normalized[0].split("-");
     config.seconds.period.start = parseInt(start);
     config.seconds.period.end = parseInt(end);
-  } else if (normalized[0].includes("/")) {
-    config.seconds.type = "start";
-    const [from, interval] = normalized[0].split("/");
-    config.seconds.start.from = parseInt(from);
-    config.seconds.start.interval = parseInt(interval);
   } else {
     config.seconds.type = "specify";
     config.seconds.specify.values = normalized[0].split(",").map(Number);
@@ -859,16 +876,15 @@ const parseCron = (expression: string) => {
   // 解析分钟
   if (normalized[1] === "*") {
     config.minutes.type = "every";
+  } else if (normalized[1].includes("/")) {
+    config.minutes.type = "start";
+    config.minutes.start.from = parseStepFrom(normalized[1], 0);
+    config.minutes.start.interval = parseInt(normalized[1].split("/")[1]);
   } else if (normalized[1].includes("-")) {
     config.minutes.type = "period";
     const [start, end] = normalized[1].split("-");
     config.minutes.period.start = parseInt(start);
     config.minutes.period.end = parseInt(end);
-  } else if (normalized[1].includes("/")) {
-    config.minutes.type = "start";
-    const [from, interval] = normalized[1].split("/");
-    config.minutes.start.from = parseInt(from);
-    config.minutes.start.interval = parseInt(interval);
   } else {
     config.minutes.type = "specify";
     config.minutes.specify.values = normalized[1].split(",").map(Number);
@@ -877,16 +893,15 @@ const parseCron = (expression: string) => {
   // 解析小时
   if (normalized[2] === "*") {
     config.hours.type = "every";
+  } else if (normalized[2].includes("/")) {
+    config.hours.type = "start";
+    config.hours.start.from = parseStepFrom(normalized[2], 0);
+    config.hours.start.interval = parseInt(normalized[2].split("/")[1]);
   } else if (normalized[2].includes("-")) {
     config.hours.type = "period";
     const [start, end] = normalized[2].split("-");
     config.hours.period.start = parseInt(start);
     config.hours.period.end = parseInt(end);
-  } else if (normalized[2].includes("/")) {
-    config.hours.type = "start";
-    const [from, interval] = normalized[2].split("/");
-    config.hours.start.from = parseInt(from);
-    config.hours.start.interval = parseInt(interval);
   } else {
     config.hours.type = "specify";
     config.hours.specify.values = normalized[2].split(",").map(Number);
@@ -897,16 +912,15 @@ const parseCron = (expression: string) => {
     config.day.type = "none";
   } else if (normalized[3] === "*") {
     config.day.type = "every";
+  } else if (normalized[3].includes("/")) {
+    config.day.type = "start";
+    config.day.start.from = parseStepFrom(normalized[3], 1);
+    config.day.start.interval = parseInt(normalized[3].split("/")[1]);
   } else if (normalized[3].includes("-")) {
     config.day.type = "period";
     const [start, end] = normalized[3].split("-");
     config.day.period.start = parseInt(start);
     config.day.period.end = parseInt(end);
-  } else if (normalized[3].includes("/")) {
-    config.day.type = "start";
-    const [from, interval] = normalized[3].split("/");
-    config.day.start.from = parseInt(from);
-    config.day.start.interval = parseInt(interval);
   } else if (normalized[3] === "LW") {
     // 新增 LW 识别
     config.day.type = "lastWeekdayOfMonth";
@@ -923,6 +937,28 @@ const parseCron = (expression: string) => {
   // 解析月
   if (normalized[4] === "*") {
     config.month.type = "every";
+  } else if (normalized[4].includes("/")) {
+    config.month.type = "start";
+    const [from, interval] = normalized[4].split("/");
+    // 添加对月份名称的处理
+    const monthMapToNumber = {
+      JAN: 1,
+      FEB: 2,
+      MAR: 3,
+      APR: 4,
+      MAY: 5,
+      JUN: 6,
+      JUL: 7,
+      AUG: 8,
+      SEP: 9,
+      OCT: 10,
+      NOV: 11,
+      DEC: 12,
+    };
+    config.month.start.from = isNaN(parseInt(from))
+      ? monthMapToNumber[from as keyof typeof monthMapToNumber] || 1
+      : parseInt(from);
+    config.month.start.interval = parseInt(interval);
   } else if (normalized[4].includes("-")) {
     config.month.type = "period";
     const [start, end] = normalized[4].split("-");
@@ -947,28 +983,6 @@ const parseCron = (expression: string) => {
     config.month.period.end = isNaN(parseInt(end))
       ? monthMapToNumber[end as keyof typeof monthMapToNumber] || 12
       : parseInt(end);
-  } else if (normalized[4].includes("/")) {
-    config.month.type = "start";
-    const [from, interval] = normalized[4].split("/");
-    // 添加对月份名称的处理
-    const monthMapToNumber = {
-      JAN: 1,
-      FEB: 2,
-      MAR: 3,
-      APR: 4,
-      MAY: 5,
-      JUN: 6,
-      JUL: 7,
-      AUG: 8,
-      SEP: 9,
-      OCT: 10,
-      NOV: 11,
-      DEC: 12,
-    };
-    config.month.start.from = isNaN(parseInt(from))
-      ? monthMapToNumber[from as keyof typeof monthMapToNumber] || 1
-      : parseInt(from);
-    config.month.start.interval = parseInt(interval);
   } else {
     config.month.type = "specify";
     // 添加对月份名称的处理
@@ -1044,16 +1058,15 @@ const parseCron = (expression: string) => {
     config.year.type = "none";
   } else if (normalized[6] === "*") {
     config.year.type = "every";
+  } else if (normalized[6].includes("/")) {
+    config.year.type = "start";
+    config.year.start.from = parseStepFrom(normalized[6], new Date().getFullYear());
+    config.year.start.interval = parseInt(normalized[6].split("/")[1]);
   } else if (normalized[6].includes("-")) {
     config.year.type = "period";
     const [start, end] = normalized[6].split("-");
     config.year.period.start = parseInt(start);
     config.year.period.end = parseInt(end);
-  } else if (normalized[6].includes("/")) {
-    config.year.type = "start";
-    const [from, interval] = normalized[6].split("/");
-    config.year.start.from = parseInt(from);
-    config.year.start.interval = parseInt(interval);
   } else {
     config.year.type = "specify";
     config.year.specify.values = normalized[6].split(",").map(Number);
